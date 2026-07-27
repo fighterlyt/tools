@@ -1,0 +1,100 @@
+upgrade.go:41:1: cognitive-complexity: function (DBServ).upgradeDataWithType has cognitive complexity 13 (> max enabled 10) (revive)
+func (d DBServ) upgradeDataWithType(ctx context.Context, upgradeModel UpgradeModel) (processed int, err error) {
+	// 1.过滤需要转换的数据
+	var (
+		filter = func(db *gorm.DB) *gorm.DB {
+			return db.Where(`version != ? or version is null`, upgradeModel.Version())
+		}
+		slice      = makeSlice(d.model)
+		code       string
+		updates    map[string]any
+		rows       int64
+		sliceValue reflect.Value
+		newType    = reflect.TypeOf(upgradeModel.UpgradeType())
+	)
+
+	if _, err = d.List(ctx, nil, filter, false, &slice); err != nil {
+		return 0, errors.Wrap(err, `查询`)
+	}
+
+	// 2. 运算
+	sliceValue = reflect.ValueOf(slice)
+
+	if sliceValue.Len() == 0 {
+		return 0, nil
+	}
+
+	for i := 0; i < sliceValue.Len(); i++ {
+		item := sliceValue.Index(i)
+
+		if code, updates, err = item.Interface().(UpgradeModel).UpgradeData(ctx); err != nil {
+			return 0, errors.Wrap(err, `计算错误`)
+		}
+
+		if updates == nil {
+			updates = map[string]any{}
+		}
+
+		newData := reflect.New(newType)
+
+		copyDifferent(item, newData, updates)
+
+		if _, err = d.createInBatchWithName(ctx, UpgradeTemp, nil, newData.Interface(), 1); err != nil {
+			return 0, errors.Wrap(err, `插入数据`)
+		}
+
+		updates[`version`] = upgradeModel.Version()
+
+		if rows, err = d.editWithName(ctx, nil, ScopeCode(``, code, true), updates, UpgradeTemp); err != nil {
+			return 0, errors.Wrapf(err, `[%s]更新失败`, code)
+		}
+
+		if rows != 1 {
+			return 0, fmt.Errorf(`%s 更新数据为0`, code)
+		}
+	}
+
+	return sliceValue.Len(), nil
+}
+dbSrv.go:304:1: cognitive-complexity: function (DBServ).AutoMigrate has cognitive complexity 11 (> max enabled 10) (revive)
+func (d DBServ) AutoMigrate() error {
+	var (
+		err        error
+		ctx        = context.TODO()
+		hasUpgrade bool
+		migrate    bool
+	)
+
+	if err = d.db.AutoMigrate(upgradeLog{}); err != nil {
+		return errors.Wrap(err, `创建升级表`)
+	}
+
+	upgradeModel, ok := d.model.(UpgradeModel)
+
+	if ok {
+		if hasUpgrade, err = d.hasUpgradeRecord(ctx, d.model, upgradeModel.Version()); err != nil {
+			return errors.Wrap(err, `判断有无升级`)
+		}
+
+		if hasUpgrade {
+			err = d.db.AutoMigrate(upgradeModel.UpgradeType())
+			migrate = true
+		}
+	}
+
+	if !migrate {
+		err = d.db.AutoMigrate(d.model)
+	}
+
+	if err != nil {
+		return errors.Wrap(err, `migrate`)
+	}
+
+	if !hasUpgrade {
+		if err = d.Upgrade(ctx); err != nil {
+			return errors.Wrap(err, `upgrade`)
+		}
+	}
+
+	return nil
+}
