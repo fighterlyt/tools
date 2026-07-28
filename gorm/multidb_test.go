@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"git.aaaahhj.cn/xg/base.git/config"
-	gormHelpers "github.com/fighterlyt/helpers/gorm"
 	"github.com/fighterlyt/log"
+	"github.com/fighterlyt/tools/config"
+	gormHelpers "github.com/fighterlyt/tools/gorm"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 )

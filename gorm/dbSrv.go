@@ -7,8 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fighterlyt/helpers/dict"
-	"github.com/fighterlyt/helpers/gormLogger"
+	"github.com/fighterlyt/tools/helpers/dict"
 	"github.com/fighterlyt/tools/tracing"
 
 	"github.com/pkg/errors"
@@ -445,7 +444,7 @@ func (d DBServ) GetDB(ctx context.Context, db *gorm.DB) *gorm.DB {
 		}
 	}
 
-	return db.WithContext(context.WithValue(ctx, gormLogger.ModuleKey, d.module))
+	return db.WithContext(context.WithValue(ctx, ModuleKey, d.module))
 }
 
 func (d DBServ) GetDBWithModel(ctx context.Context, db *gorm.DB) *gorm.DB {
@@ -774,7 +773,7 @@ func (d DBServ) SumWithSelect(ctx context.Context, db *gorm.DB, filter Scope, re
 }
 
 func (d DBServ) Get(ctx context.Context, db *gorm.DB, filter Scope, strict bool, record any) error {
-	ctx = context.WithValue(ctx, gormLogger.IgnoreErrorKey, gorm.ErrRecordNotFound)
+	ctx = context.WithValue(ctx, IgnoreErrorKey, gorm.ErrRecordNotFound)
 
 	db = d.GetDB(ctx, db)
 
@@ -798,7 +797,7 @@ func (d DBServ) Get(ctx context.Context, db *gorm.DB, filter Scope, strict bool,
 }
 
 func (d DBServ) GetWithSelect(ctx context.Context, db *gorm.DB, filter Scope, strict bool, record any, selectFields ...string) error {
-	ctx = context.WithValue(ctx, gormLogger.IgnoreErrorKey, gorm.ErrRecordNotFound)
+	ctx = context.WithValue(ctx, IgnoreErrorKey, gorm.ErrRecordNotFound)
 
 	db = d.GetDB(ctx, db)
 
@@ -841,7 +840,7 @@ func (d DBServ) FirstOrCreate(ctx context.Context, tx *gorm.DB, filter Scope, re
 	return result.RowsAffected != 0, result.Error
 }
 func (d DBServ) GetWithNotFound(ctx context.Context, db *gorm.DB, filter Scope, strict bool, record any, notFound string) error {
-	ctx = context.WithValue(ctx, gormLogger.IgnoreErrorKey, gorm.ErrRecordNotFound)
+	ctx = context.WithValue(ctx, IgnoreErrorKey, gorm.ErrRecordNotFound)
 
 	db = d.GetDB(ctx, db)
 
@@ -899,7 +898,7 @@ func (d DBServ) Fetch(ctx context.Context, db *gorm.DB, argument *ListArgument, 
 }
 
 func (d DBServ) Upsert(ctx context.Context, db *gorm.DB, onConflict clause.OnConflict, create any) error {
-	ctx = context.WithValue(ctx, gormLogger.IgnoreErrorKey, gorm.ErrRecordNotFound)
+	ctx = context.WithValue(ctx, IgnoreErrorKey, gorm.ErrRecordNotFound)
 
 	db = d.GetDB(ctx, db)
 
@@ -907,7 +906,7 @@ func (d DBServ) Upsert(ctx context.Context, db *gorm.DB, onConflict clause.OnCon
 }
 
 func (d DBServ) UpsertWithChanged(ctx context.Context, db *gorm.DB, onConflict clause.OnConflict, create any) (change int64, err error) {
-	ctx = context.WithValue(ctx, gormLogger.IgnoreErrorKey, gorm.ErrRecordNotFound)
+	ctx = context.WithValue(ctx, IgnoreErrorKey, gorm.ErrRecordNotFound)
 
 	db = d.GetDB(ctx, db)
 
@@ -927,7 +926,7 @@ UpsertGeneric 基础化的upsert
 *	error       	error          	错误
 */
 func (d DBServ) UpsertGeneric(ctx context.Context, db *gorm.DB, uniqueFields []string, create Updates) error {
-	ctx = context.WithValue(ctx, gormLogger.IgnoreErrorKey, gorm.ErrRecordNotFound)
+	ctx = context.WithValue(ctx, IgnoreErrorKey, gorm.ErrRecordNotFound)
 
 	db = d.GetDB(ctx, db)
 
@@ -945,7 +944,7 @@ func (d DBServ) UpsertGeneric(ctx context.Context, db *gorm.DB, uniqueFields []s
 	}).CreateInBatches(create, 1).Error
 }
 func (d DBServ) BatchInsertWhenNonExist(ctx context.Context, db *gorm.DB, records any, batchSize int) error {
-	ctx = context.WithValue(ctx, gormLogger.IgnoreErrorKey, gorm.ErrRecordNotFound)
+	ctx = context.WithValue(ctx, IgnoreErrorKey, gorm.ErrRecordNotFound)
 
 	db = d.GetDB(ctx, db)
 
@@ -955,7 +954,7 @@ func (d DBServ) BatchInsertWhenNonExist(ctx context.Context, db *gorm.DB, record
 }
 
 func (d DBServ) UpsertGenericWithChanged(ctx context.Context, db *gorm.DB, uniqueFields []string, create Updates) (changed int64, err error) { //nolint:lll
-	ctx = context.WithValue(ctx, gormLogger.IgnoreErrorKey, gorm.ErrRecordNotFound)
+	ctx = context.WithValue(ctx, IgnoreErrorKey, gorm.ErrRecordNotFound)
 
 	db = d.GetDB(ctx, db)
 

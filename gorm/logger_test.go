@@ -20,8 +20,6 @@ var (
 
 var (
 	targetLogger logger.Interface
-	db           *gorm.DB
-	err          error
 )
 
 func TestNewLogger(t *testing.T) {

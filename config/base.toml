@@ -1,0 +1,69 @@
+[nacos]
+url = "nacos.test-env.net"
+port = 8848
+namespaceId = "ef52799f-c14f-41d7-b579-5d58acd873bc"
+groupName = "ef52799f-c14f-41d7-b579-5d58acd873bc"
+logDir = "./logs"
+logLevel = "debug"
+timeoutMs = 5000
+
+local = true
+
+[mysql]
+charset = "utf8mb4"
+maxConnTime = 1
+host = "localhost"
+port = ":4000"
+username = "root"
+password = ""
+database = "pc28"
+
+#host="172.31.26.95"
+#port=":4000"
+#username="appuser"
+#password="3n6mpfTF"
+#database="test_tggame_base"
+
+maxIdle = 10
+maxConn = 100
+
+
+
+[telegram]
+token = "6527589101:AAEcbwWmJHpMnU1iT8sUJCrw3Y4U5OM01sA"
+chatID = -987449631
+
+# 决明子的本地机器人
+#token = "5967314673:AAEaT69cCMqsAWUl-9kx6WWAiHFlwx1WWF4"
+#chatID = -1001723617044
+
+#小气年的本地机器人
+#token = "6273292272:AAEhTiiJGpk_4adAv-CmHnXb1YcXQq-gCnA"
+#chatId = -833889869
+
+[bot]
+skip = false
+debug = true
+
+
+[redis]
+host = "localhost"
+port = ":6379"
+password = ""
+db = 0
+minIdleConn = 5
+
+[http]
+
+proxy = "http//localhost:9090"
+
+
+[warn]
+timeout = "5s"
+token = "6527589101:AAEcbwWmJHpMnU1iT8sUJCrw3Y4U5OM01sA"
+chatID = -987449631
+"会员提现" = "1m"
+"待审核提现" = "1m"
+
+[skip]
+googleAuth = true

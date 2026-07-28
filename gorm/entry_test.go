@@ -4,11 +4,11 @@ import (
 	"os"
 	"testing"
 
-	"git.aaaahhj.cn/xg/base.git/tracing"
+	"github.com/fighterlyt/tools/tracing"
 )
 
 func TestMain(m *testing.M) {
-	tracing.Init(tracing.NewInitArgument(`dbServ`, `dev`))
+	_ = tracing.Init(tracing.NewInitArgument(`dbServ`, `dev`, ``, false))
 
 	os.Exit(m.Run())
 }
